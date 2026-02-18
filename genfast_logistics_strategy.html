@@ -1,0 +1,1962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GenFast | Logistics Strategy Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Barlow+Condensed:wght@300;400;600;700;900&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c10;
+    --bg2: #10141c;
+    --bg3: #161b26;
+    --panel: #1a2030;
+    --panel2: #1f2840;
+    --border: #2a3550;
+    --border2: #3a4a6a;
+    --accent: #ff6b2b;
+    --accent2: #ffaa44;
+    --blue: #3a8fff;
+    --teal: #00d4aa;
+    --purple: #8b5cf6;
+    --red: #ff4466;
+    --text: #e8edf5;
+    --text2: #8fa0c0;
+    --text3: #4a5a7a;
+    --grid: rgba(42,53,80,0.4);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Barlow', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* GRID BACKGROUND */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* HEADER */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10,12,16,0.92);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    height: 64px;
+  }
+
+  .logo {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 1.8rem;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+
+  .logo span {
+    color: var(--text);
+  }
+
+  .header-badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--teal);
+    border: 1px solid var(--teal);
+    padding: 2px 8px;
+    border-radius: 2px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  nav {
+    display: flex;
+    gap: 0.2rem;
+    margin-left: auto;
+    align-items: center;
+  }
+
+  nav button {
+    background: none;
+    border: none;
+    color: var(--text2);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    padding: 6px 14px;
+    border-radius: 4px;
+    transition: all 0.2s;
+  }
+
+  nav button:hover, nav button.active {
+    color: var(--accent);
+    background: rgba(255,107,43,0.1);
+  }
+
+  /* MAIN */
+  main {
+    position: relative;
+    z-index: 1;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 2rem;
+  }
+
+  /* SECTIONS */
+  .section { display: none; animation: fadeIn 0.4s ease; }
+  .section.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* SECTION HEADERS */
+  .section-header {
+    margin-bottom: 2rem;
+  }
+
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+    max-width: 200px;
+  }
+
+  .section-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 2.8rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    line-height: 1;
+    color: var(--text);
+  }
+
+  .section-title em {
+    color: var(--accent);
+    font-style: normal;
+  }
+
+  .section-sub {
+    color: var(--text2);
+    font-size: 1rem;
+    margin-top: 0.5rem;
+    font-weight: 300;
+    max-width: 700px;
+  }
+
+  /* CARDS */
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2), transparent);
+  }
+
+  .card-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text2);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .card-title .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+
+  /* GRID LAYOUTS */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+
+  /* KPI CARDS */
+  .kpi {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .kpi-icon {
+    font-size: 1.8rem;
+    margin-bottom: 0.75rem;
+    display: block;
+  }
+
+  .kpi-val {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 2.2rem;
+    font-weight: 900;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .kpi-label {
+    font-size: 0.8rem;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-top: 0.3rem;
+  }
+
+  .kpi-sub {
+    font-size: 0.75rem;
+    color: var(--text3);
+    margin-top: 0.25rem;
+  }
+
+  /* TABLES */
+  .table-wrap {
+    overflow-x: auto;
+    margin-top: 0.5rem;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+
+  thead th {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border2);
+    background: rgba(255,107,43,0.05);
+    white-space: nowrap;
+  }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+
+  tbody tr:hover { background: rgba(58,143,255,0.04); }
+
+  tbody td {
+    padding: 10px 14px;
+    color: var(--text);
+    vertical-align: middle;
+  }
+
+  tbody td:first-child {
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .badge {
+    display: inline-block;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    padding: 2px 8px;
+    border-radius: 3px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .badge-green { background: rgba(0,212,170,0.15); color: var(--teal); border: 1px solid rgba(0,212,170,0.3); }
+  .badge-red { background: rgba(255,68,102,0.15); color: var(--red); border: 1px solid rgba(255,68,102,0.3); }
+  .badge-blue { background: rgba(58,143,255,0.15); color: var(--blue); border: 1px solid rgba(58,143,255,0.3); }
+  .badge-orange { background: rgba(255,107,43,0.15); color: var(--accent); border: 1px solid rgba(255,107,43,0.3); }
+  .badge-purple { background: rgba(139,92,246,0.15); color: var(--purple); border: 1px solid rgba(139,92,246,0.3); }
+
+  /* BAR CHARTS */
+  .bar-chart {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-top: 0.5rem;
+  }
+
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .bar-label {
+    width: 110px;
+    font-size: 0.8rem;
+    color: var(--text2);
+    text-align: right;
+    flex-shrink: 0;
+    font-weight: 500;
+  }
+
+  .bar-track {
+    flex: 1;
+    height: 20px;
+    background: var(--bg3);
+    border-radius: 3px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 1.2s cubic-bezier(0.25, 1, 0.5, 1);
+    width: 0;
+    position: relative;
+  }
+
+  .bar-fill.animated { width: var(--target-width); }
+
+  .bar-val {
+    width: 40px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--text);
+    flex-shrink: 0;
+  }
+
+  /* DONUT CHARTS */
+  .donut-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .donut-svg { flex-shrink: 0; }
+
+  .donut-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    color: var(--text2);
+  }
+
+  .legend-dot {
+    width: 10px; height: 10px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  /* ROUTE CARD */
+  .route-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .route-icon {
+    width: 40px; height: 40px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    flex-shrink: 0;
+  }
+
+  .route-icon.sea { background: rgba(58,143,255,0.15); }
+  .route-icon.air { background: rgba(139,92,246,0.15); }
+  .route-icon.road { background: rgba(255,107,43,0.15); }
+  .route-icon.rail { background: rgba(0,212,170,0.15); }
+
+  .route-info { flex: 1; }
+  .route-name { font-weight: 600; font-size: 0.9rem; }
+  .route-detail { font-size: 0.78rem; color: var(--text2); margin-top: 2px; }
+
+  .route-cost {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--teal);
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  /* FLOW DIAGRAM */
+  .flow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0;
+    padding: 1rem 0;
+    overflow-x: auto;
+  }
+
+  .flow-node {
+    background: var(--panel2);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    padding: 0.8rem 1rem;
+    text-align: center;
+    min-width: 110px;
+    flex-shrink: 0;
+  }
+
+  .flow-node-icon { font-size: 1.5rem; display: block; margin-bottom: 0.3rem; }
+  .flow-node-label { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text); }
+  .flow-node-sub { font-size: 0.65rem; color: var(--text3); margin-top: 2px; }
+
+  .flow-arrow {
+    color: var(--accent);
+    font-size: 1.2rem;
+    flex-shrink: 0;
+    padding: 0 0.3rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .flow-arrow-label {
+    font-size: 0.6rem;
+    color: var(--text3);
+    font-family: 'Space Mono', monospace;
+    white-space: nowrap;
+  }
+
+  /* COMPANY COMPARE */
+  .company-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+  }
+
+  .company-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.2rem;
+    transition: border-color 0.2s;
+  }
+
+  .company-card:hover { border-color: var(--border2); }
+
+  .company-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.5rem;
+  }
+
+  .company-insight {
+    font-size: 0.8rem;
+    color: var(--text2);
+    line-height: 1.5;
+    margin-bottom: 0.75rem;
+  }
+
+  .company-lesson {
+    font-size: 0.78rem;
+    color: var(--teal);
+    font-weight: 500;
+    border-left: 2px solid var(--teal);
+    padding-left: 0.5rem;
+  }
+
+  /* DOCS */
+  .doc-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .doc-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    background: var(--bg3);
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    transition: border-color 0.2s;
+  }
+
+  .doc-item:hover { border-color: var(--border2); }
+
+  .doc-icon {
+    width: 32px; height: 32px;
+    border-radius: 4px;
+    background: rgba(255,107,43,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+
+  .doc-name { font-weight: 600; font-size: 0.875rem; }
+  .doc-purpose { font-size: 0.78rem; color: var(--text2); margin-top: 2px; }
+  .doc-issuer { font-size: 0.72rem; color: var(--text3); margin-top: 2px; font-style: italic; }
+
+  /* SOURCES */
+  .source-item {
+    display: flex;
+    gap: 1rem;
+    padding: 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .source-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent);
+    flex-shrink: 0;
+    width: 30px;
+    text-align: right;
+    padding-top: 2px;
+  }
+
+  .source-info { flex: 1; }
+  .source-title { font-weight: 600; font-size: 0.875rem; }
+  .source-org { font-size: 0.78rem; color: var(--text2); margin-top: 2px; }
+  .source-link { font-size: 0.72rem; color: var(--blue); margin-top: 3px; word-break: break-all; }
+
+  /* HERO BANNER */
+  .hero {
+    background: linear-gradient(135deg, var(--panel2) 0%, var(--bg3) 100%);
+    border: 1px solid var(--border2);
+    border-radius: 12px;
+    padding: 2.5rem;
+    margin-bottom: 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::after {
+    content: 'GENFAST';
+    position: absolute;
+    right: -20px;
+    bottom: -30px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 10rem;
+    font-weight: 900;
+    color: rgba(255,107,43,0.04);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  .hero-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--teal);
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    margin-bottom: 0.75rem;
+  }
+
+  .hero-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 3.5rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    line-height: 0.95;
+    color: var(--text);
+  }
+
+  .hero-title .hl { color: var(--accent); }
+
+  .hero-desc {
+    font-size: 1rem;
+    color: var(--text2);
+    margin-top: 1rem;
+    max-width: 600px;
+    line-height: 1.6;
+    font-weight: 300;
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 2rem;
+    margin-top: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .hero-stat-val {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 2rem;
+    font-weight: 900;
+    color: var(--accent2);
+  }
+
+  .hero-stat-label {
+    font-size: 0.75rem;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  /* SPACER */
+  .gap { margin-bottom: 1.5rem; }
+
+  /* COST COMPARISON TABLE */
+  .cost-highlight { color: var(--teal); font-family: 'Space Mono', monospace; font-size: 0.8rem; }
+  .cost-warn { color: var(--red); font-family: 'Space Mono', monospace; font-size: 0.8rem; }
+
+  /* MINI SPARKLINE */
+  .mini-bar {
+    display: inline-block;
+    height: 8px;
+    background: var(--accent);
+    border-radius: 2px;
+    vertical-align: middle;
+    opacity: 0.7;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg2); }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .grid-2, .grid-3, .grid-4, .company-grid { grid-template-columns: 1fr; }
+    .hero-title { font-size: 2.5rem; }
+    nav button { font-size: 0.75rem; padding: 5px 8px; }
+    .logo { font-size: 1.4rem; }
+  }
+
+  /* ANIMATED COUNTER */
+  .counter { display: inline; }
+
+  /* INBOUND / OUTBOUND SPLIT VISUAL */
+  .split-bar {
+    height: 28px;
+    border-radius: 4px;
+    display: flex;
+    overflow: hidden;
+    margin-top: 0.5rem;
+    gap: 2px;
+  }
+
+  .split-seg {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    font-weight: 700;
+    transition: flex 1s ease;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .tip {
+    position: relative;
+    cursor: help;
+  }
+
+  .tip::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: 120%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--panel2);
+    border: 1px solid var(--border2);
+    color: var(--text);
+    font-size: 0.72rem;
+    padding: 4px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    z-index: 999;
+  }
+
+  .tip:hover::after { opacity: 1; }
+
+  /* RECOMMENDATION BOX */
+  .rec-box {
+    border-left: 3px solid var(--accent);
+    padding: 1rem 1.25rem;
+    background: rgba(255,107,43,0.05);
+    border-radius: 0 6px 6px 0;
+    margin-bottom: 0.75rem;
+  }
+
+  .rec-company {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    margin-bottom: 0.3rem;
+  }
+
+  .rec-text {
+    font-size: 0.875rem;
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  .phase-badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    padding: 2px 6px;
+    border-radius: 2px;
+    background: rgba(139,92,246,0.15);
+    color: var(--purple);
+    border: 1px solid rgba(139,92,246,0.3);
+    vertical-align: middle;
+    margin-left: 0.5rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Gen<span>Fast</span></div>
+  <div class="header-badge">Logistics Strategy 2025</div>
+  <nav>
+    <button class="active" onclick="switchTab('overview', this)">Overview</button>
+    <button onclick="switchTab('inbound', this)">Inbound</button>
+    <button onclick="switchTab('outbound', this)">Outbound</button>
+    <button onclick="switchTab('pricing', this)">Pricing</button>
+    <button onclick="switchTab('documents', this)">Documents</button>
+    <button onclick="switchTab('benchmarks', this)">Benchmarks</button>
+    <button onclick="switchTab('sources', this)">Sources</button>
+  </nav>
+</header>
+
+<main>
+
+  <!-- ═══════════ OVERVIEW ═══════════ -->
+  <div id="overview" class="section active">
+    <div class="hero">
+      <div class="hero-tag">▶ Transportation Strategy Report · Group 9 · LSCM Assignment</div>
+      <div class="hero-title">
+        <span class="hl">GenFast</span><br>
+        Footwear<br>
+        Logistics<br>
+        Strategy
+      </div>
+      <div class="hero-desc">
+        A multi-modal transportation strategy for India's newest footwear startup — benchmarked against Nike, PUMA, Skechers, New Balance, Bata & ASICS. Built for scale, cost efficiency, and speed-to-market.
+      </div>
+      <div class="hero-stats">
+        <div>
+          <div class="hero-stat-val">6</div>
+          <div class="hero-stat-label">Benchmark Brands</div>
+        </div>
+        <div>
+          <div class="hero-stat-val">4</div>
+          <div class="hero-stat-label">Transport Modes</div>
+        </div>
+        <div>
+          <div class="hero-stat-val">10–15%</div>
+          <div class="hero-stat-label">Transport Cost of Product</div>
+        </div>
+        <div>
+          <div class="hero-stat-val">5+</div>
+          <div class="hero-stat-label">Key Markets</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-4 gap">
+      <div class="kpi">
+        <span class="kpi-icon">🚢</span>
+        <div class="kpi-val">80%</div>
+        <div class="kpi-label">Sea Freight — Inbound</div>
+        <div class="kpi-sub">Industry average across all 6 brands</div>
+      </div>
+      <div class="kpi">
+        <span class="kpi-icon">🛣️</span>
+        <div class="kpi-val">80%</div>
+        <div class="kpi-label">Road — Outbound</div>
+        <div class="kpi-sub">Retail + e-commerce last-mile share</div>
+      </div>
+      <div class="kpi">
+        <span class="kpi-icon">✈️</span>
+        <div class="kpi-val">&lt;5%</div>
+        <div class="kpi-label">Air Freight Cap</div>
+        <div class="kpi-sub">GenFast policy: emergency only</div>
+      </div>
+      <div class="kpi">
+        <span class="kpi-icon">🏭</span>
+        <div class="kpi-val">95%</div>
+        <div class="kpi-label">Local Sourcing (Bata model)</div>
+        <div class="kpi-sub">Domestic raw material target for GenFast</div>
+      </div>
+    </div>
+
+    <div class="grid-2 gap">
+      <div class="card">
+        <div class="card-title"><span class="dot"></span>Core Strategic Pillars</div>
+        <div style="display:flex;flex-direction:column;gap:0.6rem;">
+          <div class="rec-box">
+            <div class="rec-company">Pillar 1 · Domestic-First Sourcing</div>
+            <div class="rec-text">Manufacture and source raw materials within India. Bata achieves ~95% local sourcing, eliminating import duties, customs delays and international freight costs entirely for inbound raw materials.</div>
+          </div>
+          <div class="rec-box">
+            <div class="rec-company">Pillar 2 · Sea-First International</div>
+            <div class="rec-text">When international sourcing is needed (Vietnam, China), ocean FCL is the only viable cost strategy. All 6 benchmark brands use sea for 70–85% of international inbound.</div>
+          </div>
+          <div class="rec-box">
+            <div class="rec-company">Pillar 3 · 3PL Asset-Light Model</div>
+            <div class="rec-text">Bata, PUMA and Skechers all leverage 3PL partners for flexibility. GenFast should avoid owning trucks or warehouses at startup — partner with Delhivery, Blue Dart or regional logistics firms.</div>
+          </div>
+          <div class="rec-box">
+            <div class="rec-company">Pillar 4 · Hub-and-Spoke DC Model</div>
+            <div class="rec-text">One central DC near Mumbai (proximity to JNPT port + national road/rail connections) feeding retail stores via milk-run routes. Nike, Skechers and Bata all follow this structure.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="dot"></span>Supply Chain Flow</div>
+        <div class="flow">
+          <div class="flow-node">
+            <span class="flow-node-icon">🏭</span>
+            <div class="flow-node-label">Suppliers</div>
+            <div class="flow-node-sub">India / Vietnam</div>
+          </div>
+          <div class="flow-arrow">
+            <span>→</span>
+            <div class="flow-arrow-label">Rail / Road</div>
+          </div>
+          <div class="flow-node">
+            <span class="flow-node-icon">🏗️</span>
+            <div class="flow-node-label">Factory</div>
+            <div class="flow-node-sub">Agra/Chennai</div>
+          </div>
+          <div class="flow-arrow">
+            <span>→</span>
+            <div class="flow-arrow-label">Road/Rail</div>
+          </div>
+          <div class="flow-node" style="border-color:var(--accent);">
+            <span class="flow-node-icon">📦</span>
+            <div class="flow-node-label">Central DC</div>
+            <div class="flow-node-sub">Mumbai</div>
+          </div>
+          <div class="flow-arrow">
+            <span>→</span>
+            <div class="flow-arrow-label">Road 3PL</div>
+          </div>
+          <div class="flow-node">
+            <span class="flow-node-icon">🏪</span>
+            <div class="flow-node-label">Retail</div>
+            <div class="flow-node-sub">Multi-brand</div>
+          </div>
+          <div class="flow-arrow">
+            <span>→</span>
+            <div class="flow-arrow-label">Courier</div>
+          </div>
+          <div class="flow-node">
+            <span class="flow-node-icon">📱</span>
+            <div class="flow-node-label">D2C</div>
+            <div class="flow-node-sub">E-commerce</div>
+          </div>
+        </div>
+        <div style="margin-top:1.25rem;">
+          <div class="card-title"><span class="dot"></span>Modal Split Recommendation</div>
+          <div style="font-size:0.78rem;color:var(--text3);margin-bottom:0.5rem;">INBOUND</div>
+          <div class="split-bar">
+            <div class="split-seg tip" data-tip="Domestic Road 50%" style="flex:50;background:#ff6b2b;color:#fff;">50% Road</div>
+            <div class="split-seg tip" data-tip="Rail 30%" style="flex:30;background:#00d4aa;color:#0a0c10;">30% Rail</div>
+            <div class="split-seg tip" data-tip="Ocean 15%" style="flex:15;background:#3a8fff;color:#fff;">15% Sea</div>
+            <div class="split-seg tip" data-tip="Air 5%" style="flex:5;background:#8b5cf6;color:#fff;">5%</div>
+          </div>
+          <div style="font-size:0.78rem;color:var(--text3);margin-bottom:0.5rem;margin-top:0.75rem;">OUTBOUND</div>
+          <div class="split-bar">
+            <div class="split-seg tip" data-tip="Road 80%" style="flex:80;background:#ff6b2b;color:#fff;">80% Road + Courier</div>
+            <div class="split-seg tip" data-tip="Rail 10%" style="flex:10;background:#00d4aa;color:#0a0c10;">10%</div>
+            <div class="split-seg tip" data-tip="Sea 5%" style="flex:5;background:#3a8fff;color:#fff;">5%</div>
+            <div class="split-seg tip" data-tip="Air 5%" style="flex:5;background:#8b5cf6;color:#fff;">5%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ INBOUND ═══════════ -->
+  <div id="inbound" class="section">
+    <div class="section-header">
+      <div class="section-label">02 · Logistics Module</div>
+      <div class="section-title">Inbound <em>Logistics</em></div>
+      <div class="section-sub">Raw materials and finished components moving from suppliers to GenFast's central distribution hub</div>
+    </div>
+
+    <div class="grid-2 gap">
+      <div class="card">
+        <div class="card-title"><span class="dot"></span>Inbound Modal Split — Benchmark vs GenFast Recommendation</div>
+        <div class="bar-chart" id="inbound-bars">
+          <div class="bar-row">
+            <div class="bar-label">Sea Freight</div>
+            <div class="bar-track"><div class="bar-fill" style="--target-width:75%;background:var(--blue);"></div></div>
+            <div class="bar-val">75%</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label">Road</div>
+            <div class="bar-track"><div class="bar-fill" style="--target-width:15%;background:var(--accent);"></div></div>
+            <div class="bar-val">15%</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label">Air Freight</div>
+            <div class="bar-track"><div class="bar-fill" style="--target-width:7%;background:var(--purple);"></div></div>
+            <div class="bar-val">7%</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label">Rail</div>
+            <div class="bar-track"><div class="bar-fill" style="--target-width:3%;background:var(--teal);"></div></div>
+            <div class="bar-val">3%</div>
+          </div>
+        </div>
+        <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border);font-size:0.72rem;color:var(--text3);">↑ Industry-average inbound modal split (Skechers, Nike, PUMA, ASICS)</div>
+
+        <div style="margin-top:1.25rem;">
+          <div style="font-size:0.78rem;color:var(--text2);font-weight:600;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.75rem;">GenFast Target (India-first model)</div>
+          <div class="bar-chart" id="gf-inbound-bars">
+            <div class="bar-row">
+              <div class="bar-label">Road (Domestic)</div>
+              <div class="bar-track"><div class="bar-fill" style="--target-width:50%;background:var(--accent);"></div></div>
+              <div class="bar-val">50%</div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-label">Rail (Domestic)</div>
+              <div class="bar-track"><div class="bar-fill" style="--target-width:30%;background:var(--teal);"></div></div>
+              <div class="bar-val">30%</div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-label">Sea (Intl)</div>
+              <div class="bar-track"><div class="bar-fill" style="--target-width:15%;background:var(--blue);"></div></div>
+              <div class="bar-val">15%</div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-label">Air (Emergency)</div>
+              <div class="bar-track"><div class="bar-fill" style="--target-width:5%;background:var(--purple);"></div></div>
+              <div class="bar-val">5%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="dot"></span>Inbound Parameters</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Parameter</th><th>Details</th></tr></thead>
+            <tbody>
+              <tr><td>Estimated Cost Share</td><td>Sea: 3–6% FOB · Air: 20–30% FOB · Rail/Road: 7–12% FOB</td></tr>
+              <tr><td>Cargo Type</td><td>Leather, rubber soles, shoe uppers, midsoles, packaging materials, finished footwear for redistribution</td></tr>
+              <tr><td>Container Type</td><td>40-ft FCL (≈24–27 tonnes per container)</td></tr>
+              <tr><td>International Origin Ports</td><td>Ho Chi Minh City, Hai Phong, Shanghai, Ningbo</td></tr>
+              <tr><td>India Arrival Port</td><td>Nhava Sheva (JNPT), Mumbai — India's largest container port</td></tr>
+              <tr><td>Domestic Origins</td><td>Agra, Kanpur, Chennai footwear manufacturing clusters</td></tr>
+              <tr><td>Lead Time (Sea, Asia→India)</td><td>18–25 days transit</td></tr>
+              <tr><td>Lead Time (Air, Asia→India)</td><td>3–5 days transit</td></tr>
+              <tr><td>Cost Reduction Strategy</td><td>Supplier consolidation, FOB Incoterms, FCL over LCL, long-term ocean contracts, demand forecasting to avoid emergency air</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card gap">
+      <div class="card-title"><span class="dot"></span>Inbound Route Cards — Best Mode by Scenario</div>
+      <div class="grid-3">
+        <div class="route-card">
+          <div class="route-icon sea">🚢</div>
+          <div class="route-info">
+            <div class="route-name">Ocean FCL — Primary International</div>
+            <div class="route-detail">Shanghai/Ho Chi Minh → JNPT Mumbai · 18–25 days</div>
+          </div>
+          <div class="route-cost">US$1,800–2,400<br>/container</div>
+        </div>
+        <div class="route-card">
+          <div class="route-icon rail">🚂</div>
+          <div class="route-info">
+            <div class="route-name">Indian Railways — Domestic Bulk</div>
+            <div class="route-detail">Factory (Agra/Kanpur) → DC (Mumbai) · Long-haul</div>
+          </div>
+          <div class="route-cost">₹1.7–2.1<br>/tonne-km</div>
+        </div>
+        <div class="route-card">
+          <div class="route-icon road">🚛</div>
+          <div class="route-info">
+            <div class="route-name">Road Freight — Domestic Short Haul</div>
+            <div class="route-detail">Factory → Nearby DC · &lt;500 km radius</div>
+          </div>
+          <div class="route-cost">₹7–9<br>/tonne-km</div>
+        </div>
+        <div class="route-card">
+          <div class="route-icon air">✈️</div>
+          <div class="route-info">
+            <div class="route-name">Air Freight — Emergency Only</div>
+            <div class="route-detail">Asia → India · Critical SKU replenishment or samples</div>
+          </div>
+          <div class="route-cost" style="color:var(--red);">US$3.5–6<br>/kg ⚠️</div>
+        </div>
+        <div class="route-card">
+          <div class="route-icon sea">⚓</div>
+          <div class="route-info">
+            <div class="route-name">Inland Waterways — Future Play</div>
+            <div class="route-detail">NW1 (Ganga) · Applicable as India waterway network matures</div>
+          </div>
+          <div class="route-cost">₹2.0–2.4<br>/tonne-km</div>
+        </div>
+        <div class="route-card">
+          <div class="route-icon road">📦</div>
+          <div class="route-info">
+            <div class="route-name">LCL Ocean — Pre-Scale</div>
+            <div class="route-detail">When volume &lt;1 FCL · Consolidation via freight forwarder</div>
+          </div>
+          <div class="route-cost" style="color:var(--accent2);">30–40%<br>premium vs FCL</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-title"><span class="dot"></span>Bata Lesson — Domestic-First</div>
+        <div class="company-insight">Bata sources <strong style="color:var(--teal);">~95%</strong> of all raw materials from within India. No import duties. No customs delays. Lowest possible inbound logistics cost structure of any brand studied.</div>
+        <div class="company-lesson">GenFast must resist importing unless margin clearly justifies it after all landed costs.</div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="dot"></span>PUMA Lesson — Long-Term Contracts</div>
+        <div class="company-insight">PUMA negotiates committed volume contracts with ocean carriers rather than spot buying. This secures better rates and guaranteed capacity — critical for seasonal peaks.</div>
+        <div class="company-lesson">Target frame agreement with a freight forwarder once volume reaches 1 container/month.</div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="dot"></span>Nike Lesson — Forecasting = Cost Control</div>
+        <div class="company-insight">Nike uses AI-driven demand forecasting to minimize expensive air freight. The less stockout risk, the less need for emergency air. Even basic spreadsheet forecasting saves lakhs in freight costs.</div>
+        <div class="company-lesson">Implement basic demand sensing before first major retail season launch.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ OUTBOUND ═══════════ -->
+  <div id="outbound" class="section">
+    <div class="section-header">
+      <div class="section-label">03 · Logistics Module</div>
+      <div class="section-title">Outbound <em>Logistics</em></div>
+      <div class="section-sub">Finished footwear moving from GenFast's DC to retail partners, franchise stores, and end consumers</div>
+    </div>
+
+    <div class="grid-2 gap">
+      <div class="card">
+        <div class="card-title"><span class="dot"></span>Outbound Modal Split — Industry Benchmark</div>
+        <div class="bar-chart">
+          <div class="bar-row"><div class="bar-label">Road/Parcel</div><div class="bar-track"><div class="bar-fill" style="--target-width:80%;background:var(--accent);"></div></div><div class="bar-val">~80%</div></div>
+          <div class="bar-row"><div class="bar-label">Sea Freight</div><div class="bar-track"><div class="bar-fill" style="--target-width:10%;background:var(--blue);"></div></div><div class="bar-val">~10%</div></div>
+          <div class="bar-row"><div class="bar-label">Air Freight</div><div class="bar-track"><div class="bar-fill" style="--target-width:7%;background:var(--purple);"></div></div><div class="bar-val">~7%</div></div>
+          <div class="bar-row"><div class="bar-label">Rail</div><div class="bar-track"><div class="bar-fill" style="--target-width:5%;background:var(--teal);"></div></div><div class="bar-val">~5%</div></div>
+        </div>
+        <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border);font-size:0.72rem;color:var(--text3);">ASICS outbound road: 85–90% · Nike road/parcel: ~80% · Bata road: 40%+</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="dot"></span>Outbound Parameters</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Parameter</th><th>Details</th></tr></thead>
+            <tbody>
+              <tr><td>Cargo Type</td><td>Finished footwear cartons (retail-ready + e-commerce packaged)</td></tr>
+              <tr><td>Distribution Channels</td><td>Multi-brand retail stores, own stores, D2C e-commerce, wholesale distributors</td></tr>
+              <tr><td>DC Location (Recommended)</td><td>Mumbai outskirts / Bhiwandi — proximity to JNPT + NH-8/NH-48 highway network</td></tr>
+              <tr><td>3PL Partners (Recommended)</td><td>Delhivery / Ecom Express (e-commerce) · Regional trucking 3PL (wholesale)</td></tr>
+              <tr><td>Route Strategy</td><td>Milk-run routes: 1 truck → multiple store drops per day (Bata model)</td></tr>
+              <tr><td>Outbound Lead Time Target</td><td>Metro cities: same/next-day · Tier-2: 2–3 days · Remote: 5–7 days</td></tr>
+              <tr><td>Cost Share</td><td>Road delivery: 8–15% of product value · Air (emergency): 20–30%</td></tr>
+              <tr><td>International Export</td><td>Phase 2 — Middle East, SEA via ocean from JNPT</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card gap">
+      <div class="card-title"><span class="dot"></span>Outbound Cost by Mode — GenFast India Network</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Mode</th>
+              <th>Route / Use Case</th>
+              <th>Cost Benchmark</th>
+              <th>GenFast Usage Policy</th>
+              <th>Approx. Lead Time</th>
+              <th>Recommended Share</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>🚛 Road (3PL Truck)</td>
+              <td>DC Mumbai → Retail Stores, All India</td>
+              <td class="cost-highlight">₹9–11/tonne-km</td>
+              <td><span class="badge badge-green">Primary Mode</span></td>
+              <td>1–5 days depending on distance</td>
+              <td><div class="mini-bar" style="width:80px;"></div> 80%</td>
+            </tr>
+            <tr>
+              <td>📦 Courier / Parcel</td>
+              <td>DC → D2C E-commerce customers</td>
+              <td class="cost-highlight">₹40–80/shipment (0.5kg box)</td>
+              <td><span class="badge badge-green">Primary — E-commerce</span></td>
+              <td>1–4 days</td>
+              <td><div class="mini-bar" style="width:60px;background:var(--teal)"></div> incl. in road 80%</td>
+            </tr>
+            <tr>
+              <td>🚂 Rail (Indian Railways)</td>
+              <td>DC → Regional Hub cities (bulk)</td>
+              <td class="cost-highlight">₹1.7–2.1/tonne-km</td>
+              <td><span class="badge badge-blue">Secondary — Bulk Transfers</span></td>
+              <td>3–7 days</td>
+              <td><div class="mini-bar" style="width:10px;background:var(--teal)"></div> 10%</td>
+            </tr>
+            <tr>
+              <td>🚢 Ocean Freight</td>
+              <td>India → Middle East / SE Asia export</td>
+              <td class="cost-highlight">US$1,500–2,400/container</td>
+              <td><span class="badge badge-blue">Phase 2 — International Export</span></td>
+              <td>7–18 days</td>
+              <td><div class="mini-bar" style="width:5px;background:var(--blue)"></div> 5%</td>
+            </tr>
+            <tr>
+              <td>✈️ Air Freight</td>
+              <td>Emergency stockout, launch replenishment</td>
+              <td class="cost-warn">US$5–6/kg ⚠️</td>
+              <td><span class="badge badge-red">Last Resort Only</span></td>
+              <td>1–2 days</td>
+              <td><div class="mini-bar" style="width:5px;background:var(--purple)"></div> 5%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-title"><span class="dot"></span>Bata — Hub & Spoke Model</div>
+        <div class="company-insight">Bata uses a hub-and-spoke with Regional Distribution Centers (RDCs). One vehicle visits multiple stores in a single milk-run route, maximising truck fill rate (target: &gt;85%). This is GenFast's exact distribution architecture.</div>
+        <div class="company-lesson">Design routes before launch. Don't do point-to-point deliveries — always bundle drops.</div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="dot"></span>Bata — Cross-Docking</div>
+        <div class="company-insight">Incoming footwear at the DC is sorted and dispatched to stores with <em>minimal storage time</em>. This cuts inventory holding costs, speeds store replenishment, and lowers warehouse space requirements.</div>
+        <div class="company-lesson">Build cross-dock SOPs into GenFast's 3PL agreement from Day 1, before the DC goes live.</div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="dot"></span>Nike — Waterway Innovation <span class="phase-badge">Phase 3</span></div>
+        <div class="company-insight">Nike's Belgium campus uses inland waterway transport, replacing ~14,000 truck trips/year. India's NW-1 (Ganga) waterway is developing rapidly. This is a future sustainability play for GenFast's eastern India distribution.</div>
+        <div class="company-lesson">Monitor India's Jal Marg Vikas Project for NW-1 feasibility. Applicable by Phase 3 expansion.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ PRICING ═══════════ -->
+  <div id="pricing" class="section">
+    <div class="section-header">
+      <div class="section-label">04 · Logistics Module</div>
+      <div class="section-title">Transport <em>Pricing</em></div>
+      <div class="section-sub">Benchmark rates across all modes — compiled from Drewry, Freightos, DPIIT/NCAER, and six brand case studies</div>
+    </div>
+
+    <div class="grid-4 gap">
+      <div class="kpi">
+        <span class="kpi-icon">🚢</span>
+        <div class="kpi-val">US$88</div>
+        <div class="kpi-label">Ocean — per tonne</div>
+        <div class="kpi-sub">Lowest cost international mode</div>
+      </div>
+      <div class="kpi">
+        <span class="kpi-icon">✈️</span>
+        <div class="kpi-val">US$5,700</div>
+        <div class="kpi-label">Air — per tonne</div>
+        <div class="kpi-sub" style="color:var(--red);">64× more expensive than sea</div>
+      </div>
+      <div class="kpi">
+        <span class="kpi-icon">🚂</span>
+        <div class="kpi-val">₹1.96</div>
+        <div class="kpi-label">Rail — per tonne-km</div>
+        <div class="kpi-sub">Cheapest domestic mode</div>
+      </div>
+      <div class="kpi">
+        <span class="kpi-icon">🚛</span>
+        <div class="kpi-val">₹11.03</div>
+        <div class="kpi-label">Road — per tonne-km</div>
+        <div class="kpi-sub">5.6× more costly than rail</div>
+      </div>
+    </div>
+
+    <div class="card gap">
+      <div class="card-title"><span class="dot"></span>Comprehensive Pricing Benchmark Table — All Modes</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Transport Mode</th>
+              <th>Route / Context</th>
+              <th>Benchmark Cost</th>
+              <th>Cost Metric</th>
+              <th>Per-Tonne Equivalent</th>
+              <th>Sensitivity</th>
+              <th>Source</th>
+              <th>GenFast Strategy</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>🚢 Ocean FCL (40-ft)</td>
+              <td>Asia (Shanghai/HCM City) → Mumbai/Rotterdam</td>
+              <td class="cost-highlight">US$1,800–2,400</td>
+              <td>Per container</td>
+              <td class="cost-highlight">~US$75–90/tonne</td>
+              <td><span class="badge badge-green">Low</span></td>
+              <td>Drewry WCI</td>
+              <td>Default for international inbound; negotiate FCL contracts</td>
+            </tr>
+            <tr>
+              <td>✈️ Air Freight (International)</td>
+              <td>Asia → India (urgent SKUs, samples)</td>
+              <td class="cost-warn">US$3.5–6/kg</td>
+              <td>Per kg</td>
+              <td class="cost-warn">~US$3,500–6,000/tonne</td>
+              <td><span class="badge badge-red">Very High</span></td>
+              <td>Freightos FAX</td>
+              <td>Emergency only; pre-approve threshold: margin &gt;40%</td>
+            </tr>
+            <tr>
+              <td>🚂 Rail (India Domestic)</td>
+              <td>Factory → DC (e.g. Agra → Mumbai, 1,200 km)</td>
+              <td class="cost-highlight">₹1.7–2.1/tonne-km</td>
+              <td>Per tonne-km</td>
+              <td class="cost-highlight">~₹2,040–2,520/tonne (1200km)</td>
+              <td><span class="badge badge-blue">Medium</span></td>
+              <td>DPIIT / NCAER / Indian Railways</td>
+              <td>Primary domestic long-haul mode</td>
+            </tr>
+            <tr>
+              <td>🚛 Road (Inter-city, India)</td>
+              <td>DC → Retail Stores (500 km haul)</td>
+              <td>₹9–11/tonne-km</td>
+              <td>Per tonne-km</td>
+              <td>~₹4,500–5,500/tonne (500km)</td>
+              <td><span class="badge badge-orange">High</span></td>
+              <td>NCAER / Bata benchmarks</td>
+              <td>Milk-run routes to maximise truck fill rate</td>
+            </tr>
+            <tr>
+              <td>🚛 Road (Short-Haul, India)</td>
+              <td>Factory → Nearby DC (&lt;200 km)</td>
+              <td class="cost-highlight">₹7–9/tonne-km</td>
+              <td>Per tonne-km</td>
+              <td class="cost-highlight">~₹1,400–1,800/tonne (200km)</td>
+              <td><span class="badge badge-blue">Medium</span></td>
+              <td>Transport Association / Bata</td>
+              <td>High-frequency, short-distance movement</td>
+            </tr>
+            <tr>
+              <td>🚢 Inland Waterways</td>
+              <td>Select bulk routes (NW-1 / Ganga corridor)</td>
+              <td class="cost-highlight">₹2.0–2.4/tonne-km</td>
+              <td>Per tonne-km</td>
+              <td class="cost-highlight">~₹2.0–2.4/tonne-km</td>
+              <td><span class="badge badge-green">Low</span></td>
+              <td>DPIIT</td>
+              <td>Future Phase 3 — monitor NW-1 development</td>
+            </tr>
+            <tr>
+              <td>🔄 Reverse Logistics (Road)</td>
+              <td>Retail Stores → DC (returns/defects)</td>
+              <td>₹8–10/tonne-km</td>
+              <td>Per tonne-km</td>
+              <td>Similar to standard road</td>
+              <td><span class="badge badge-blue">Medium</span></td>
+              <td>Bata / Industry norm</td>
+              <td>Include in 3PL SLA from Day 1</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid-2 gap">
+      <div class="card">
+        <div class="card-title"><span class="dot"></span>Cost Comparison: Road vs Rail vs Air vs Sea</div>
+        <div class="bar-chart">
+          <div class="bar-row"><div class="bar-label" style="width:130px;">Sea (intl, /tonne)</div><div class="bar-track"><div class="bar-fill" style="--target-width:5%;background:var(--blue);"></div></div><div class="bar-val" style="width:80px;font-size:0.7rem;">US$88</div></div>
+          <div class="bar-row"><div class="bar-label" style="width:130px;">Rail India (/100km)</div><div class="bar-track"><div class="bar-fill" style="--target-width:12%;background:var(--teal);"></div></div><div class="bar-val" style="width:80px;font-size:0.7rem;">₹196</div></div>
+          <div class="bar-row"><div class="bar-label" style="width:130px;">Waterway (/100km)</div><div class="bar-track"><div class="bar-fill" style="--target-width:15%;background:var(--teal);opacity:0.6"></div></div><div class="bar-val" style="width:80px;font-size:0.7rem;">₹220</div></div>
+          <div class="bar-row"><div class="bar-label" style="width:130px;">Road India (/100km)</div><div class="bar-track"><div class="bar-fill" style="--target-width:60%;background:var(--accent);"></div></div><div class="bar-val" style="width:80px;font-size:0.7rem;">₹1,000</div></div>
+          <div class="bar-row"><div class="bar-label" style="width:130px;">Air (intl, /tonne)</div><div class="bar-track"><div class="bar-fill" style="--target-width:100%;background:var(--red);"></div></div><div class="bar-val" style="width:80px;font-size:0.7rem;">US$5,700 ⚠️</div></div>
+        </div>
+        <div style="margin-top:1rem;font-size:0.72rem;color:var(--text3);">Air freight is ~64× more expensive per tonne than ocean. Every air shipment must be justified by margin impact.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="dot"></span>GenFast Pricing Rules of Thumb</div>
+        <div style="display:flex;flex-direction:column;gap:0.6rem;margin-top:0.25rem;">
+          <div class="rec-box">
+            <div class="rec-company">Rule 1 — Air Freight Gate</div>
+            <div class="rec-text">Only authorise air freight if the gross margin on that shipment exceeds 40%. At US$5–6/kg, a 10kg order consuming ₹5,000 in air cost needs strong margin to justify it.</div>
+          </div>
+          <div class="rec-box">
+            <div class="rec-company">Rule 2 — FCL Threshold</div>
+            <div class="rec-text">Move from LCL to FCL once international orders consistently fill more than 40% of a container. LCL is typically 30–40% more expensive per unit than FCL.</div>
+          </div>
+          <div class="rec-box">
+            <div class="rec-company">Rule 3 — Rail-First for Domestic Long Haul</div>
+            <div class="rec-text">Any domestic movement exceeding 400 km should default to rail (₹1.7–2.1/tonne-km) over road (₹9–11/tonne-km) — rail is ~5× cheaper per km at distance.</div>
+          </div>
+          <div class="rec-box">
+            <div class="rec-company">Rule 4 — Target Cost Share</div>
+            <div class="rec-text">Total logistics cost should not exceed 12–15% of FOB/ex-factory product value. If it does, the DC location, 3PL selection or sourcing mix needs review.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ DOCUMENTS ═══════════ -->
+  <div id="documents" class="section">
+    <div class="section-header">
+      <div class="section-label">05 · Logistics Module</div>
+      <div class="section-title">Required <em>Documents</em></div>
+      <div class="section-sub">All legal, compliance, and operational documentation required across GenFast's transport operations</div>
+    </div>
+
+    <div class="grid-3 gap">
+      <div class="card">
+        <div class="card-title"><span class="dot"></span>International Inbound (Sea/Air)</div>
+        <div class="doc-list">
+          <div class="doc-item">
+            <div class="doc-icon">📄</div>
+            <div>
+              <div class="doc-name">Commercial Invoice</div>
+              <div class="doc-purpose">Customs valuation & duty calculation; declares transaction value</div>
+              <div class="doc-issuer">Issued by: Overseas Supplier / Exporter · Found via: Freight forwarder portal / Supplier ERP</div>
+            </div>
+          </div>
+          <div class="doc-item">
+            <div class="doc-icon">📋</div>
+            <div>
+              <div class="doc-name">Packing List</div>
+              <div class="doc-purpose">Details carton count, SKU quantities, gross/net weight and dimensions</div>
+              <div class="doc-issuer">Issued by: Exporter/Shipper · Found via: Freight forwarder templates</div>
+            </div>
+          </div>
+          <div class="doc-item">
+            <div class="doc-icon">⚓</div>
+            <div>
+              <div class="doc-name">Bill of Lading (B/L)</div>
+              <div class="doc-purpose">Contract of carriage for ocean freight; document of title; proof of shipment</div>
+              <div class="doc-issuer">Issued by: Shipping line (Maersk, MSC, CMA CGM) · Found via: Carrier portal</div>
+            </div>
+          </div>
+          <div class="doc-item">
+            <div class="doc-icon">✈️</div>
+            <div>
+              <div class="doc-name">Air Waybill (AWB)</div>
+              <div class="doc-purpose">Non-negotiable contract of carriage for air shipments</div>
+              <div class="doc-issuer">Issued by: Airline / Freight forwarder · Found via: Airline cargo portal / IATA</div>
+            </div>
+          </div>
+          <div class="doc-item">
+            <div class="doc-icon">🌍</div>
+            <div>
+              <div class="doc-name">Certificate of Origin (COO)</div>
+              <div class="doc-purpose">Certifies country of manufacture; enables FTA benefits (India–ASEAN, India–UAE)</div>
+              <div class="doc-issuer">Issued by: Chamber of Commerce / Government authority at origin</div>
+            </div>
+          </div>
+          <div class="doc-item">
+            <div class="doc-icon">🛃</div>
+            <div>
+              <div class="doc-name">Bill of Entry (Import Declaration)</div>
+              <div class="doc-purpose">Filed by GenFast's customs broker to clear goods through Indian customs</div>
+              <div class="doc-issuer">Filed via: India ICEGATE portal (icegate.gov.in)</div>
+            </div>
+          </div>
+          <div class="doc-item">
+            <div class="doc-icon">🛡️</div>
+            <div>
+              <div class="doc-name">Insurance Certificate</div>
+              <div class="doc-purpose">Proof of cargo insurance coverage (Institute Cargo Clauses A recommended)</div>
+              <div class="doc-issuer">Issued by: Insurer / Freight forwarder insurance desk</div>
+            </div>
+          </div>
+          <div class="doc-item">
+            <div class="doc-icon">📝</div>
+            <div>
+              <div class="doc-name">Shipper's Letter of Instruction (SLI)</div>
+              <div class="doc-purpose">GenFast's routing, Incoterms and handling instructions to freight forwarder</div>
+              <div class="doc-issuer">Issued by: GenFast internally · Found via: Freight forwarder templates</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="dot"></span>Domestic Inbound (Factory → DC, India)</div>
+        <div class="doc-list">
+          <div class="doc-item">
+            <div class="doc-icon">📱</div>
+            <div>
+              <div class="doc-name">E-Way Bill</div>
+              <div class="doc-purpose">Mandatory GST document for movement of goods above ₹50,000 within India</div>
+              <div class="doc-issuer">Generated via: GST E-way Bill Portal (ewaybillgst.gov.in)</div>
+            </div>
+          </div>
+          <div class="doc-item">
+            <div class="doc-icon">🚂</div>
+            <div>
+              <div class="doc-name">Lorry Receipt (LR) / Rail Consignment Note</div>
+              <div class="doc-purpose">Proof of domestic dispatch; receipt of cargo by transporter</div>
+              <div class="doc-issuer">Issued by: Transporter or Indian Railways at time of dispatch</div>
+            </div>
+          </div>
+          <div class="doc-item">
+            <div class="doc-icon">🏭</div>
+            <div>
+              <div class="doc-name">Delivery Challan</div>
+              <div class="doc-purpose">For inter-branch/inter-DC stock transfers (movement without sale)</div>
+              <div class="doc-issuer">Issued by: GenFast internally via ERP / accounting system</div>
+            </div>
+          </div>
+          <div class="doc-item">
+            <div class="doc-icon">📊</div>
+            <div>
+              <div class="doc-name">GST Tax Invoice</div>
+              <div class="doc-purpose">Required for all taxable supply movements; input tax credit basis</div>
+              <div class="doc-issuer">Issued by: Supplier; uploaded to GSTN portal</div>
+            </div>
+          </div>
+          <div class="doc-item">
+            <div class="doc-icon">🌿</div>
+            <div>
+              <div class="doc-name">Phytosanitary / ISPM-15 Certificate</div>
+              <div class="doc-purpose">Certifies wooden pallets / packaging are pest-free for international movement</div>
+              <div class="doc-issuer">Issued by: Exporting country plant quarantine authority</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="dot"></span>Outbound (DC → Retail / Export)</div>
+        <div class="doc-list">
+          <div class="doc-item">
+            <div class="doc-icon">🧾</div>
+            <div>
+              <div class="doc-name">Export Invoice / Tax Invoice</div>
+              <div class="doc-purpose">GST-compliant invoice for B2B retail partners; export invoices for international</div>
+              <div class="doc-issuer">Issued by: GenFast · Filed via: GSTN / ICEGATE for exports</div>
+            </div>
+          </div>
+          <div class="doc-item">
+            <div class="doc-icon">✅</div>
+            <div>
+              <div class="doc-name">Proof of Delivery (POD)</div>
+              <div class="doc-purpose">Signed confirmation from retail partner / courier; required for payment reconciliation</div>
+              <div class="doc-issuer">Signed by: Recipient · Captured via: 3PL tracking system / delivery app</div>
+            </div>
+          </div>
+          <div class="doc-item">
+            <div class="doc-icon">🚢</div>
+            <div>
+              <div class="doc-name">Shipping Bill (Export Declaration)</div>
+              <div class="doc-purpose">Filed via ICEGATE for all international export orders; required for customs clearance</div>
+              <div class="doc-issuer">Filed by: GenFast's customs broker · Portal: India ICEGATE (icegate.gov.in)</div>
+            </div>
+          </div>
+          <div class="doc-item">
+            <div class="doc-icon">🏷️</div>
+            <div>
+              <div class="doc-name">Product Compliance Certificates</div>
+              <div class="doc-purpose">BIS certification for India (IS:5557); REACH for EU exports; CPSIA for US</div>
+              <div class="doc-issuer">Issued by: BIS, EU notified bodies, US CPSC · Accredited labs: SGS, Intertek, Bureau Veritas</div>
+            </div>
+          </div>
+          <div class="doc-item">
+            <div class="doc-icon">⚠️</div>
+            <div>
+              <div class="doc-name">Dangerous Goods Declaration</div>
+              <div class="doc-purpose">Mandatory if GenFast ships smart footwear with embedded lithium batteries</div>
+              <div class="doc-issuer">Issued by: DG-certified shipper · Regulations: IATA DGR (air); IMDG Code (sea)</div>
+            </div>
+          </div>
+          <div class="doc-item">
+            <div class="doc-icon">📑</div>
+            <div>
+              <div class="doc-name">Commercial Contract / Purchase Order</div>
+              <div class="doc-purpose">Legal proof of sale; agreed Incoterms, pricing, and quantities</div>
+              <div class="doc-issuer">Issued by: GenFast's procurement / legal system · For audit and compliance</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="dot"></span>Quick Reference — Document Summary Table</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Document</th>
+              <th>Direction</th>
+              <th>Mode</th>
+              <th>Who Issues</th>
+              <th>Where to File / Find</th>
+              <th>Priority</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Commercial Invoice</td><td>Inbound + Outbound</td><td>All modes</td><td>Supplier / GenFast</td><td>Freight forwarder / ICEGATE</td><td><span class="badge badge-red">Mandatory</span></td></tr>
+            <tr><td>Bill of Lading (B/L)</td><td>International Inbound</td><td>Sea only</td><td>Shipping Line</td><td>Carrier portal (Maersk, MSC, CMA)</td><td><span class="badge badge-red">Mandatory</span></td></tr>
+            <tr><td>Air Waybill (AWB)</td><td>International Inbound</td><td>Air only</td><td>Airline / FF</td><td>Airline cargo system</td><td><span class="badge badge-red">Mandatory</span></td></tr>
+            <tr><td>Certificate of Origin</td><td>International</td><td>All modes</td><td>Chamber of Commerce</td><td>Customs portals</td><td><span class="badge badge-red">Mandatory</span></td></tr>
+            <tr><td>E-Way Bill</td><td>Domestic</td><td>Road / Rail</td><td>GenFast (auto-generated)</td><td>ewaybillgst.gov.in</td><td><span class="badge badge-red">Mandatory — India</span></td></tr>
+            <tr><td>Bill of Entry</td><td>Import</td><td>Sea / Air</td><td>Customs Broker</td><td>icegate.gov.in</td><td><span class="badge badge-red">Mandatory</span></td></tr>
+            <tr><td>Shipping Bill</td><td>Export</td><td>All</td><td>Customs Broker</td><td>icegate.gov.in</td><td><span class="badge badge-red">Mandatory — Export</span></td></tr>
+            <tr><td>Insurance Certificate</td><td>Both</td><td>All</td><td>Insurer</td><td>Insurer portal / freight forwarder</td><td><span class="badge badge-orange">Highly Recommended</span></td></tr>
+            <tr><td>Proof of Delivery (POD)</td><td>Outbound</td><td>Road / Courier</td><td>3PL / Delivery partner</td><td>3PL tracking system</td><td><span class="badge badge-orange">Operational — Critical</span></td></tr>
+            <tr><td>BIS Certificate</td><td>Outbound India</td><td>All</td><td>Bureau of Indian Standards</td><td>bis.gov.in</td><td><span class="badge badge-blue">Regulatory Compliance</span></td></tr>
+            <tr><td>ISPM-15 Phytosanitary</td><td>International</td><td>Sea / Air (wooden pkging)</td><td>Plant quarantine authority</td><td>Agricultural department at origin</td><td><span class="badge badge-blue">When Applicable</span></td></tr>
+            <tr><td>Dangerous Goods Declaration</td><td>Both (smart footwear)</td><td>Air / Sea</td><td>DG-certified shipper</td><td>IATA / IMDG portals</td><td><span class="badge badge-purple">If Smart Footwear</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ BENCHMARKS ═══════════ -->
+  <div id="benchmarks" class="section">
+    <div class="section-header">
+      <div class="section-label">06 · Competitor Intelligence</div>
+      <div class="section-title">Brand <em>Benchmarks</em></div>
+      <div class="section-sub">Transportation strategies of six major footwear companies — extracted lessons for GenFast</div>
+    </div>
+
+    <div class="grid-3 gap">
+      <div class="card">
+        <div class="company-name" style="color:#ff6b2b;">Nike</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Metric</th><th>Nike</th></tr></thead>
+            <tbody>
+              <tr><td>Inbound Sea</td><td>~70%</td></tr>
+              <tr><td>Inbound Air</td><td>~20%</td></tr>
+              <tr><td>Outbound Road</td><td>~80%</td></tr>
+              <tr><td>Inbound Cost/Unit</td><td>US$1.2–1.8 (sea/rail)</td></tr>
+              <tr><td>Outbound Cost/Unit</td><td>US$3.8–7.2 (road/air)</td></tr>
+              <tr><td>DC Model</td><td>Decentralised regional DCs</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="company-lesson" style="margin-top:0.75rem;">GenFast Takeaway: AI demand forecasting to minimise air freight. Rail innovation (Sole Train). Inland waterways in Belgium = 14,000 fewer truck trips/year.</div>
+      </div>
+
+      <div class="card">
+        <div class="company-name" style="color:#00d4aa;">PUMA</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Metric</th><th>PUMA</th></tr></thead>
+            <tbody>
+              <tr><td>Inbound Sea</td><td>~85%</td></tr>
+              <tr><td>Inbound Air</td><td>&lt;0.5% (strict policy)</td></tr>
+              <tr><td>Outbound Road</td><td>~35%</td></tr>
+              <tr><td>Sea Inbound Cost</td><td>3–6% of FOB value</td></tr>
+              <tr><td>DC Model</td><td>FOB sourcing + centralized DC</td></tr>
+              <tr><td>Innovation</td><td>Electric trucks on select routes</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="company-lesson" style="margin-top:0.75rem;">GenFast Takeaway: Air freight &lt;0.5% is achievable. Long-term ocean contracts for rate stability. Electric vehicles on last-mile routes = sustainability positioning.</div>
+      </div>
+
+      <div class="card">
+        <div class="company-name" style="color:#3a8fff;">Skechers</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Metric</th><th>Skechers</th></tr></thead>
+            <tbody>
+              <tr><td>Inbound Sea</td><td>~80%</td></tr>
+              <tr><td>Inbound Air</td><td>~10%</td></tr>
+              <tr><td>Outbound Sea</td><td>~55%</td></tr>
+              <tr><td>Outbound Road</td><td>~30%</td></tr>
+              <tr><td>Ocean FCL Rate</td><td>US$2,379/40-ft container</td></tr>
+              <tr><td>DC Strategy</td><td>Mumbai DC near JNPT for India</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="company-lesson" style="margin-top:0.75rem;">GenFast Takeaway: Mumbai DC model near JNPT is the blueprint. Skechers uses CJ Logistics as a 3PL partner — similar structure for GenFast.</div>
+      </div>
+
+      <div class="card">
+        <div class="company-name" style="color:#ff4466;">New Balance</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Metric</th><th>New Balance</th></tr></thead>
+            <tbody>
+              <tr><td>Inbound Sea</td><td>70%</td></tr>
+              <tr><td>Inbound Rail</td><td>10%</td></tr>
+              <tr><td>Outbound Road</td><td>30%</td></tr>
+              <tr><td>Outbound Air</td><td>15%</td></tr>
+              <tr><td>Ocean Cost</td><td>US$1,500–3,500/FEU</td></tr>
+              <tr><td>Logistics Cost Share</td><td>~11% of revenue</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="company-lesson" style="margin-top:0.75rem;">GenFast Takeaway: Near-sourcing (Made in USA/UK) = shorter lead times. GenFast's India-first sourcing strategy is the direct equivalent — protect it as a competitive advantage.</div>
+      </div>
+
+      <div class="card">
+        <div class="company-name" style="color:#ffaa44;">Bata</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Metric</th><th>Bata India</th></tr></thead>
+            <tbody>
+              <tr><td>Local Sourcing</td><td>~95% domestic raw materials</td></tr>
+              <tr><td>Road (Outbound)</td><td>40% of total transport</td></tr>
+              <tr><td>Rail (Inbound)</td><td>35% of total transport</td></tr>
+              <tr><td>Rail Cost</td><td>₹1.7–2.1/tonne-km</td></tr>
+              <tr><td>Road Cost</td><td>₹9–11/tonne-km</td></tr>
+              <tr><td>DC Model</td><td>Hub-and-spoke + cross-docking</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="company-lesson" style="margin-top:0.75rem;">GenFast Takeaway: Most relevant brand for India operations. Adopt hub-and-spoke, milk-run routes, cross-docking, POS-ERP integration, and 3PL partnerships from Bata's playbook.</div>
+      </div>
+
+      <div class="card">
+        <div class="company-name" style="color:#8b5cf6;">ASICS</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Metric</th><th>ASICS</th></tr></thead>
+            <tbody>
+              <tr><td>Inbound Sea</td><td>~75%</td></tr>
+              <tr><td>Inbound Road</td><td>~15%</td></tr>
+              <tr><td>Outbound Road</td><td>~85–90%</td></tr>
+              <tr><td>Outbound Rail</td><td>~8%</td></tr>
+              <tr><td>Air (outbound)</td><td>~1–3% (actively reducing)</td></tr>
+              <tr><td>Manufacturing</td><td>Vietnam 40%, Indonesia 30%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="company-lesson" style="margin-top:0.75rem;">GenFast Takeaway: Track air freight share as a KPI. ASICS sets explicit CO₂ and air-freight-reduction targets. GenFast should set an air freight cap policy from Day 1.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="dot"></span>Cross-Brand Inbound Modal Split Comparison</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Brand</th>
+              <th>Sea Freight</th>
+              <th>Air Freight</th>
+              <th>Road (Inland)</th>
+              <th>Rail (Inland)</th>
+              <th>Primary Region</th>
+              <th>Key Differentiator</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>🟠 Nike</td><td>~70%</td><td>~20%</td><td>~5%</td><td>~5%</td><td>Asia → Global</td><td>AI forecasting; Sole Train rail initiative</td></tr>
+            <tr><td>🟢 PUMA</td><td>~85%</td><td>&lt;0.5%</td><td>~10%</td><td>~4%</td><td>Asia → EU/USA</td><td>Strictest air freight policy of all 6 brands</td></tr>
+            <tr><td>🔵 Skechers</td><td>~80%</td><td>~10%</td><td>~7%</td><td>~3%</td><td>Asia → USA/EU/India</td><td>Mumbai DC near JNPT; CJ Logistics 3PL</td></tr>
+            <tr><td>🔴 New Balance</td><td>70%</td><td>10%</td><td>10%</td><td>10%</td><td>Asia + USA/UK</td><td>Near-sourcing (Made in USA/UK) reduces lead time</td></tr>
+            <tr><td>🟡 Bata</td><td>8%</td><td>2%</td><td>40%</td><td>35%</td><td>India domestic</td><td>95% local sourcing; lowest overall logistics cost</td></tr>
+            <tr><td>🟣 ASICS</td><td>~75%</td><td>~7%</td><td>~15%</td><td>~3%</td><td>Asia → Japan/EU/USA</td><td>Sustainable biodiesel for sea; air reduction KPI</td></tr>
+            <tr style="background:rgba(255,107,43,0.08);font-weight:600;"><td>🟠 GenFast (Target)</td><td>15% (intl)</td><td>5% max</td><td>50%</td><td>30%</td><td>India-first</td><td>Bata-model domestic + sea for scale</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ SOURCES ═══════════ -->
+  <div id="sources" class="section">
+    <div class="section-header">
+      <div class="section-label">07 · References</div>
+      <div class="section-title">Data <em>Sources</em></div>
+      <div class="section-sub">All benchmark data, pricing, and strategic insights are derived from the following authoritative sources</div>
+    </div>
+
+    <div class="grid-2 gap">
+      <div class="card">
+        <div class="card-title"><span class="dot"></span>Freight Rate & Cost Data</div>
+        <div>
+          <div class="source-item">
+            <div class="source-num">01</div>
+            <div class="source-info">
+              <div class="source-title">Drewry World Container Index (WCI)</div>
+              <div class="source-org">Drewry Maritime Research</div>
+              <div class="source-link">https://www.drewry.co.uk/supply-chain-advisors/supply-chain-expertise/world-container-index</div>
+            </div>
+          </div>
+          <div class="source-item">
+            <div class="source-num">02</div>
+            <div class="source-info">
+              <div class="source-title">Freightos Air Freight Index (FAX / FBX)</div>
+              <div class="source-org">Freightos Baltic Index</div>
+              <div class="source-link">https://fbx.freightos.com</div>
+            </div>
+          </div>
+          <div class="source-item">
+            <div class="source-num">03</div>
+            <div class="source-info">
+              <div class="source-title">Logistics Cost in India — Report</div>
+              <div class="source-org">DPIIT & NCAER (Dept. for Promotion of Industry and Internal Trade + National Council of Applied Economic Research)</div>
+              <div class="source-link">https://dpiit.gov.in/publications/reports</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="dot"></span>Brand-Specific Sources</div>
+        <div>
+          <div class="source-item">
+            <div class="source-num">04</div>
+            <div class="source-info">
+              <div class="source-title">Skechers USA Inc. — Annual & Impact Reports</div>
+              <div class="source-org">Skechers USA Inc.</div>
+              <div class="source-link">https://about.skechers.com/social-responsibility/ · https://www.annualreports.com/Company/skechers-usa-inc</div>
+            </div>
+          </div>
+          <div class="source-item">
+            <div class="source-num">05</div>
+            <div class="source-info">
+              <div class="source-title">PUMA Annual Report 2024 — Supply Chain & Transport</div>
+              <div class="source-org">PUMA SE</div>
+              <div class="source-link">https://annual-report-2024.about.puma.com</div>
+            </div>
+          </div>
+          <div class="source-item">
+            <div class="source-num">06</div>
+            <div class="source-info">
+              <div class="source-title">Nike — Supply Chain Strategy & Modal Split</div>
+              <div class="source-org">Just Style (2022); Supply Chain Dive (2022); Statista (2023); Studocu; Scribd</div>
+              <div class="source-link">Various published reports and industry analyses</div>
+            </div>
+          </div>
+          <div class="source-item">
+            <div class="source-num">07</div>
+            <div class="source-info">
+              <div class="source-title">New Balance Revenue Performance & Logistics Cost Structure</div>
+              <div class="source-org">Accio.com; Wikipedia (New Balance); Industry cost structure analysis</div>
+              <div class="source-link">https://www.accio.com — New Balance Revenue Performance</div>
+            </div>
+          </div>
+          <div class="source-item">
+            <div class="source-num">08</div>
+            <div class="source-info">
+              <div class="source-title">Skechers India — Mumbai Distribution Center</div>
+              <div class="source-org">Business Standard (ANI Press Release)</div>
+              <div class="source-link">https://www.business-standard.com/content/press-releases-ani/skechers-signs-agreement-to-expand-its-distribution-capabilities...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="dot"></span>Regulatory & Compliance Sources</div>
+        <div>
+          <div class="source-item">
+            <div class="source-num">09</div>
+            <div class="source-info">
+              <div class="source-title">India Customs — ICEGATE Portal</div>
+              <div class="source-org">Central Board of Indirect Taxes and Customs (CBIC), Government of India</div>
+              <div class="source-link">https://www.icegate.gov.in</div>
+            </div>
+          </div>
+          <div class="source-item">
+            <div class="source-num">10</div>
+            <div class="source-info">
+              <div class="source-title">GST E-Way Bill System</div>
+              <div class="source-org">NIC / GSTN, Government of India</div>
+              <div class="source-link">https://ewaybillgst.gov.in</div>
+            </div>
+          </div>
+          <div class="source-item">
+            <div class="source-num">11</div>
+            <div class="source-info">
+              <div class="source-title">Bureau of Indian Standards (BIS) — Footwear Certification</div>
+              <div class="source-org">BIS, Ministry of Consumer Affairs, Government of India</div>
+              <div class="source-link">https://www.bis.gov.in</div>
+            </div>
+          </div>
+          <div class="source-item">
+            <div class="source-num">12</div>
+            <div class="source-info">
+              <div class="source-title">IATA Dangerous Goods Regulations</div>
+              <div class="source-org">International Air Transport Association (IATA)</div>
+              <div class="source-link">https://www.iata.org/en/programs/cargo/dgr/</div>
+            </div>
+          </div>
+          <div class="source-item">
+            <div class="source-num">13</div>
+            <div class="source-info">
+              <div class="source-title">Zauba Technologies — Import Trade Data (Skechers India)</div>
+              <div class="source-org">Zauba Technologies Pvt. Ltd.</div>
+              <div class="source-link">https://www.zauba.com/skechers-import-data-ly9cswvn3tfh/report</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="dot"></span>Trade & Export Documentation</div>
+        <div>
+          <div class="source-item">
+            <div class="source-num">14</div>
+            <div class="source-info">
+              <div class="source-title">Trade.gov Export Documentation Guide</div>
+              <div class="source-org">U.S. International Trade Administration</div>
+              <div class="source-link">https://www.trade.gov/export-documentation</div>
+            </div>
+          </div>
+          <div class="source-item">
+            <div class="source-num">15</div>
+            <div class="source-info">
+              <div class="source-title">EU TARIC Customs Portal</div>
+              <div class="source-org">European Commission — Taxation and Customs Union</div>
+              <div class="source-link">https://ec.europa.eu/taxation_customs/dds2/taric/</div>
+            </div>
+          </div>
+          <div class="source-item">
+            <div class="source-num">16</div>
+            <div class="source-info">
+              <div class="source-title">CJ Logistics — Skechers 3PL Partnership</div>
+              <div class="source-org">CJ Global Logistics</div>
+              <div class="source-link">https://cjgloballogistics.net/en/newsroom/latest/LT_00000403</div>
+            </div>
+          </div>
+          <div class="source-item">
+            <div class="source-num">17</div>
+            <div class="source-info">
+              <div class="source-title">Nike Belgium Logistics Campus — Inland Waterway</div>
+              <div class="source-org">Architectural Digest (2016); Nike Corporate Media</div>
+              <div class="source-link">Published logistics innovation coverage</div>
+            </div>
+          </div>
+          <div class="source-item">
+            <div class="source-num">18</div>
+            <div class="source-info">
+              <div class="source-title">Nike Warehouse Automation — AI-Driven Logistics</div>
+              <div class="source-org">Warehouse Automation AI (2022)</div>
+              <div class="source-link">Industry publication on AI and robotic DC automation in footwear</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+  // ── TAB NAVIGATION with localStorage persistence ──
+  const STORAGE_KEY = 'genfast_active_tab';
+
+  function switchTab(id, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    if (btn) btn.classList.add('active');
+    localStorage.setItem(STORAGE_KEY, id);
+    // Trigger bar animations on switch
+    setTimeout(animateBars, 100);
+  }
+
+  // Restore last active tab on load
+  window.addEventListener('DOMContentLoaded', () => {
+    const saved = localStorage.getItem(STORAGE_KEY) || 'overview';
+    const btn = Array.from(document.querySelectorAll('nav button')).find(b => {
+      return b.getAttribute('onclick') && b.getAttribute('onclick').includes(`'${saved}'`);
+    });
+    switchTab(saved, btn);
+  });
+
+  // ── BAR CHART ANIMATION ──
+  function animateBars() {
+    const fills = document.querySelectorAll('.section.active .bar-fill');
+    fills.forEach((el, i) => {
+      el.classList.remove('animated');
+      const delay = i * 80;
+      setTimeout(() => el.classList.add('animated'), delay);
+    });
+  }
+
+  // Initial animation
+  setTimeout(animateBars, 200);
+</script>
+
+</body>
+</html>
